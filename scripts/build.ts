@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { execSync } from 'node:child_process';
 import { marked } from 'marked';
 import * as g from './game.ts';
+import { GUIDE_SRC, TABS, renderGuides } from './guides.ts';
 import { DZ_CSS, DZ_JS } from './dinoz.ts';
 import { all as DUNGEONS, itemOf, type Stage, type Pt } from './dungeons.ts';
 import { LANGS, raw, type Lang } from './game.ts';
@@ -33,7 +34,7 @@ const checkedFile = 'content/checked.json';
 const checked: Record<string, string> = fs.existsSync(checkedFile) ? JSON.parse(fs.readFileSync(checkedFile, 'utf8')) : {};
 const FIGHT_SRC = ['app/server/src/utils/fight/fightMethods.ts', 'app/server/src/utils/fight/generateFight.ts', 'packages/core/src/utils/fightConstants.ts', 'app/server/src/utils/fight/getFighters.ts', 'app/server/src/Dinoz/Service/setSkillState.service.ts'];
 const SKILL_SRC = ['app/server/src/Level/Service/learnSkill.service.ts', 'app/server/src/utils/dinoz/level.mapper.ts', 'app/server/src/Level/Controller/unlockDoubleSkills.controller.ts', 'packages/core/src/models/dialogs/data/madameX.dialog.ts'];
-const guides: [string, string[]][] = [...quests.map(q => [q.id, q.sources] as [string, string[]]), ['fight', FIGHT_SRC], ['skills', SKILL_SRC]];
+const guides: [string, string[]][] = [...quests.map(q => [q.id, q.sources] as [string, string[]]), ['fight', FIGHT_SRC], ['skills', SKILL_SRC], ...Object.entries(GUIDE_SRC)];
 const stale = new Set<string>();
 for (const [id, s] of guides) { const h = hashOf(s); if (REVIEW) checked[id] = h; else if (checked[id] !== h) { stale.add(id); warnings.push(`Guide "${id}": its source files changed, please re-check it`); } }
 if (REVIEW) fs.writeFileSync(checkedFile, JSON.stringify(checked, null, 1) + '\n');
@@ -114,16 +115,26 @@ for (const lang of LANGS) {
 			case 'i': return L.item(up, g.items.find(i => i.name === v));
 			case 'g': return L.ing(up, g.ingredients.find(i => i.name === v));
 			case 's': return L.status(up, v); case 'r': return L.reward(up, v); case 'q': return L.mission(up, v);
-			case 'n': return esc(name(`npc.${v}.name`, v)); case 'd': return `<a href="${up}${lang}/dungeons/${v}.html">${esc(g.dungeons[lang].find(d => d.id === v).name)}</a>`; case 'k': return L.monster(up, g.monsterByKey[v]); case 'x': return esc(name('race.name.' + v, v)); default: throw new Error('Unknown token ' + m);
+			case 'n': return esc(name(`npc.${v}.name`, v)); case 'c': return L.skill(up, g.skills.find(s => s.name === v)); case 'd': return `<a href="${up}${lang}/dungeons/${v}.html">${esc(g.dungeons[lang].find(d => d.id === v).name)}</a>`; case 'k': return L.monster(up, g.monsterByKey[v]); case 'x': return esc(name('race.name.' + v, v)); default: throw new Error('Unknown token ' + m);
 		}
 	});
 	const search: [string, string, string][] = [];
 	function tokText(s: string) { return tok(s, '').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&'); }
-	const NAV: [string, string][] = [['missions/index', t('Missions', 'Missions', 'Misiones')], ['quests/index', t('Quêtes', 'Quests', 'Aventuras')], ['dungeons/index', t('Donjons', 'Dungeons', 'Mazmorras')], ['dinoz', t('Mes Dinoz', 'My Dinoz', 'Mis Dinoz')], ['objects', t('Objets de quête', 'Quest objects', 'Objetos de misión')], ['places', t('Lieux', 'Places', 'Lugares')], ['bestiary', t('Bestiaire', 'Bestiary', 'Bestiario')], ['skills', t('Compétences', 'Skills', 'Habilidades')], ['fight', t('Combat', 'Combat', 'Combate')], ['items', t('Objets', 'Items', 'Objetos')], ['ingredients', t('Ingrédients', 'Ingredients', 'Ingredientes')], ['shops', t('Boutiques', 'Shops', 'Tiendas')], ['beginner', t('Débuter', 'Getting started', 'Empezar')], ['upcoming', t('À venir', 'Upcoming', 'Próximamente')], ['news', t('Nouveautés', 'What’s new', 'Novedades')]];
+	// Menu entries with several tabs: every tab is a page of its own, so links and search keep working
+	const GROUPS: { label: string; tabs: [string, string][] }[] = [
+		{ label: t('Missions et quêtes', 'Missions and quests', 'Misiones y aventuras'), tabs: [['missions/index', t('Missions', 'Missions', 'Misiones')], ['quests/index', t('Quêtes', 'Quests', 'Aventuras')], ['objects', t('Objets de quête', 'Quest objects', 'Objetos de misión')]] },
+		{ label: t('Lieux', 'Places', 'Lugares'), tabs: [['places', t('Carte et lieux', 'Map and places', 'Mapa y lugares')], ['dungeons/index', t('Donjons', 'Dungeons', 'Mazmorras')], ['bestiary', t('Bestiaire', 'Bestiary', 'Bestiario')]] },
+		{ label: t('Mes Dinoz', 'My Dinoz', 'Mis Dinoz'), tabs: [['dinoz', t('Mes Dinoz', 'My Dinoz', 'Mis Dinoz')]] },
+		{ label: t('Compétences', 'Skills', 'Habilidades'), tabs: [['skills', t('Compétences', 'Skills', 'Habilidades')]] },
+		{ label: t('Guides', 'Guides', 'Guías'), tabs: [['guides/index', t('Tous les guides', 'All guides', 'Todas las guías')], ...TABS(t).map(x => [x[0], x[1]] as [string, string])] },
+		{ label: t('Objets et boutiques', 'Items and shops', 'Objetos y tiendas'), tabs: [['items', t('Objets', 'Items', 'Objetos')], ['ingredients', t('Ingrédients', 'Ingredients', 'Ingredientes')], ['shops', t('Boutiques', 'Shops', 'Tiendas')]] },
+		{ label: t('À venir', 'Upcoming', 'Próximamente'), tabs: [['upcoming', '']] }, { label: t('Nouveautés', 'What’s new', 'Novedades'), tabs: [['news', '']] }
+	];
 	const SN = SITE.name[lang];
 	function page(file: string, title: string, intro: string, body: string, opt: { hero?: string; crumb?: [string, string] } = {}) {
 		const depth = file.split('/').length, up = '../'.repeat(depth);
-		const cur = NAV.find(n => n[0] === file)?.[0] ?? (file.includes('/') ? file.split('/')[0] + '/index' : '');
+		const all = GROUPS.flatMap(x => x.tabs.map(y => y[0])), cur = all.includes(file) ? file : file.includes('/') ? file.split('/')[0] + '/index' : '', grp = GROUPS.find(x => x.tabs.some(y => y[0] === cur));
+		const sub = grp && grp.tabs.length > 1 ? `<nav class="sub" aria-label="${esc(grp.label)}"><div class="wrap">${grp.tabs.map(y => `<a href="${up}${lang}/${y[0]}.html"${y[0] === cur ? ' aria-current="page"' : ''}>${y[1]}</a>`).join('')}</div></nav>` : '';
 		const url = (l: string) => `${up}${l}/${file}.html`;
 		const abs = SITE.url ? SITE.url.replace(/\/?$/, '/') : '';
 		write(`${lang}/${file}.html`, `<!DOCTYPE html>
@@ -134,9 +145,9 @@ ${LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${abs ? `${abs}${l
 <header class="top"><div class="wrap bar"><a class="brand" href="${up}${lang}/index.html">${esc(SN)}<small>${t('Guide non officiel de DinoRPG Remastered', 'Unofficial DinoRPG Remastered guide', 'Guía no oficial de DinoRPG Remastered')}</small></a>
 <div class="find"><input id="q" type="search" autocomplete="off" aria-label="${t('Rechercher', 'Search', 'Buscar')}" placeholder="${t('Mission, objet, monstre, lieu…', 'Mission, item, monster, place…', 'Misión, objeto, monstruo, lugar…')}" data-src="${up}${lang}/search.js" data-base="${up}${lang}/" data-none="${t('Aucun résultat', 'No result', 'Sin resultados')}"><div id="hits" class="hits" hidden></div></div>
 <div class="langs">${LANGS.map(l => `<a href="${url(l)}" hreflang="${l}" lang="${l}"${l === lang ? ' aria-current="true"' : ''}>${l.toUpperCase()}</a>`).join('')}</div></div>
-<nav class="main" aria-label="${t('Rubriques', 'Sections', 'Secciones')}"><div class="wrap">${NAV.map(n => `<a href="${up}${lang}/${n[0]}.html"${n[0] === cur ? ' aria-current="page"' : ''}>${n[1]}</a>`).join('')}</div></nav></header>
+<nav class="main" aria-label="${t('Rubriques', 'Sections', 'Secciones')}"><div class="wrap">${GROUPS.map(n => `<a href="${up}${lang}/${n.tabs[0][0]}.html"${n === grp ? ' aria-current="page"' : ''}>${n.label}</a>`).join('')}</div></nav></header>
 ${opt.hero ?? `<div class="head"><div class="wrap">${opt.crumb ? `<div class="crumb"><a href="${opt.crumb[0]}">${opt.crumb[1]}</a></div>` : ''}<h1>${esc(title)}</h1>${intro ? `<p>${intro}</p>` : ''}</div></div>`}
-<main id="main" class="wrap">${body}</main>
+${opt.hero ? '' : sub}<main id="main" class="wrap">${body}</main>
 <footer><div class="wrap"><p>${t('Données lues dans le code du jeu', 'Data read from the game’s code', 'Datos leídos del código del juego')} : <a href="https://github.com/DinoCore-Labs/DinoRPG-Remastered/commit/${commitFull}">${t('version', 'version', 'versión')} ${esc(version)}, ${commitDate} (${commit})</a>.</p>
 <p>${t('Site de fans, sans lien avec DinoCore Labs, Eternaltwin ou Motion Twin. Textes et images du jeu : Motion Twin et les contributeurs de DinoRPG Remastered, sous licence', 'Fan site, not affiliated with DinoCore Labs, Eternaltwin or Motion Twin. Game texts and images: Motion Twin and the DinoRPG Remastered contributors, under', 'Sitio de fans, sin relación con DinoCore Labs, Eternaltwin ni Motion Twin. Textos e imágenes del juego: Motion Twin y los colaboradores de DinoRPG Remastered, con licencia')} <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="${up}${lang}/about.html">${t('À propos, sources et licences', 'About, sources and licences', 'Acerca de, fuentes y licencias')}</a>${SITE.repo ? ` · <a href="${SITE.repo}/issues">${t('Signaler une erreur', 'Report a mistake', 'Informar de un error')}</a>` : ''}</p></div></footer>
 <script src="${up}site.js"></script></body></html>`);
@@ -500,6 +511,9 @@ ${q.notes ? `<h2>${t('Bon à savoir', 'Good to know', 'Conviene saber')}</h2>${l
 		page('beginner', t('Débuter', 'Getting started', 'Empezar'), t('Le guide officiel du jeu, repris tel quel et mis à jour avec lui.', 'The game’s official guide, reproduced as is and updated with it.', 'La guía oficial del juego, reproducida tal cual y actualizada con él.'), `<ul class="cards">${sect.map(s => `<li><a href="#${s.o}"><b>${esc(s.title)}</b></a></li>`).join('')}</ul><div class="note"><p>${t('Une différence relevée avec le code : l’énergie commence pleine en combat, pas à moitié. Voir', 'One difference found with the code: energy starts full in combat, not half full. See', 'Una diferencia con el código: la energía empieza llena en combate, no a la mitad. Consulta')} <a href="fight.html">${t('la page Combat', 'the Combat page', 'la página Combate')}</a>.</p></div><div class="md">${sect.map(s => `<section id="${s.o}"><h2>${esc(s.title)}</h2>${s.h}</section>`).join('')}</div>`);
 	}
 
+	// ===== Guides =====
+	renderGuides({ t, tok, page, esc, img, nf, search, srcList, staleNote, L, zone, pname, name, sname, soon, group, lang, iname, raw: (l: string, k: string) => raw(l, k), rich, gname });
+
 	// ===== Upcoming =====
 	{
 		const up = '../'; const real = (p: any) => !p.gotoPlaceId && ![0, 996, 997, 999, 118, 134, 135].includes(p.placeId) && raw(lang, 'place.name.' + p.name) && !/^\?+$/.test(raw(lang, 'place.name.' + p.name)!);
@@ -527,7 +541,7 @@ ${q.notes ? `<h2>${t('Bon à savoir', 'Good to know', 'Conviene saber')}</h2>${l
 	{
 		const up = '../'; const last = history[0];
 		page('index', SN, t('Missions, quêtes, compétences, monstres et objets de DinoRPG Remastered, tirés du code du jeu.', 'DinoRPG Remastered missions, quests, skills, monsters and items, straight from the game’s code.', 'Misiones, aventuras, habilidades, monstruos y objetos de DinoRPG Remastered, sacados del código del juego.'), `<h2 style="margin-top:12px">Missions</h2>${groupCards(up)}<h2>${t('Quêtes et aventures', 'Quests and adventures', 'Aventuras')}</h2>${qCards(up)}<h2>${t('Donjons et labyrinthes', 'Dungeons and mazes', 'Mazmorras y laberintos')}</h2>${dCards(up, true)}
-<h2>${t('Tout le reste', 'Everything else', 'Todo lo demás')}</h2><ul class="cards">${NAV.slice(3).map(n => { const ic: any = { dinoz: 'act/act_follow', objects: 'status/fx_gant', places: 'act/act_move', bestiary: 'act/act_fight', skills: 'act/act_levelup', fight: 'act/act_attack', items: 'item/item_cloud_burger', ingredients: 'act/act_gather', shops: 'act/act_shop', beginner: 'act/act_help', upcoming: 'act/act_construct', news: 'act/act_history' }; return `<li><a href="${n[0]}.html">${img(up, ic[n[0]])}<b>${n[1]}</b></a></li>`; }).join('')}</ul>${last ? `<p>${t('Dernière évolution repérée :', 'Latest change found:', 'Último cambio detectado:')} <a href="news.html">${t('version', 'version', 'versión')} ${esc(last.version)}</a></p>` : ''}`.replace('>Missions<', `>${t('Missions', 'Missions', 'Misiones')}<`), { hero: `<div class="hero"><div class="wrap"><div><h1>${t('Tout Dinoland, à jour', 'All of Dinoland, up to date', 'Todo Dinoland, al día')}</h1><p style="margin-top:14px">${t('Missions, quêtes, monstres et compétences de DinoRPG Remastered, tirés directement du code du jeu. Les solutions restent cachées tant que vous ne cliquez pas.', 'DinoRPG Remastered missions, quests, monsters and skills, taken straight from the game’s code. Solutions stay hidden until you click.', 'Misiones, aventuras, monstruos y habilidades de DinoRPG Remastered, sacados del código del juego. Las soluciones están ocultas hasta que hagas clic.')}</p><p><a class="go" href="missions/index.html">${t('Trouver une mission', 'Find a mission', 'Buscar una misión')}</a><a class="go alt" href="beginner.html">${t('Je débute', 'I’m new here', 'Soy nuevo')}</a></p></div>${zmap('zone_roydin', up)}</div></div>` });
+<h2>${t('Tout le reste', 'Everything else', 'Todo lo demás')}</h2><ul class="cards">${GROUPS.slice(1).flatMap(x => (x.tabs[0][0] === 'guides/index' ? [['guides/index', x.label], ...x.tabs.filter(y => ['guides/level50', 'beginner'].includes(y[0]))] : x.tabs.map(y => [y[0], y[1] || x.label])) as [string, string][]).filter(n => n[0] !== 'dungeons/index').concat([['objects', t('Objets de quête', 'Quest objects', 'Objetos de misión')]]).map(n => { const ic: any = { dinoz: 'act/act_follow', objects: 'status/fx_gant', places: 'act/act_move', bestiary: 'act/act_fight', skills: 'act/act_levelup', 'guides/index': 'act/act_help', 'guides/level50': 'act/act_train', items: 'item/item_cloud_burger', ingredients: 'act/act_gather', shops: 'act/act_shop', beginner: 'act/act_talk', upcoming: 'act/act_construct', news: 'act/act_history' }; return `<li><a href="${n[0]}.html">${img(up, ic[n[0]])}<b>${n[1]}</b></a></li>`; }).join('')}</ul>${last ? `<p>${t('Dernière évolution repérée :', 'Latest change found:', 'Último cambio detectado:')} <a href="news.html">${t('version', 'version', 'versión')} ${esc(last.version)}</a></p>` : ''}`.replace('>Missions<', `>${t('Missions', 'Missions', 'Misiones')}<`), { hero: `<div class="hero"><div class="wrap"><div><h1>${t('Tout Dinoland, à jour', 'All of Dinoland, up to date', 'Todo Dinoland, al día')}</h1><p style="margin-top:14px">${t('Missions, quêtes, monstres et compétences de DinoRPG Remastered, tirés directement du code du jeu. Les solutions restent cachées tant que vous ne cliquez pas.', 'DinoRPG Remastered missions, quests, monsters and skills, taken straight from the game’s code. Solutions stay hidden until you click.', 'Misiones, aventuras, monstruos y habilidades de DinoRPG Remastered, sacados del código del juego. Las soluciones están ocultas hasta que hagas clic.')}</p><p><a class="go" href="missions/index.html">${t('Trouver une mission', 'Find a mission', 'Buscar una misión')}</a><a class="go alt" href="beginner.html">${t('Je débute', 'I’m new here', 'Soy nuevo')}</a></p></div>${zmap('zone_roydin', up)}</div></div>` });
 	}
 	write(`${lang}/search.js`, 'window.INDEX=' + JSON.stringify(search).replace(/</g, '\\u003c'));
 }

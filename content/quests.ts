@@ -1,6 +1,6 @@
 // Hand-written walkthroughs. Every text is [French, English, Spanish].
 // Tokens are replaced with the game's own names and links:
-//   {d:dungeon} {x:breed} {p:place} {i:item} {g:ingredient} {s:status} {r:collection reward} {n:npc} {q:mission} {k:monster}
+//   {c:skill} {d:dungeon} {x:breed} {p:place} {i:item} {g:ingredient} {s:status} {r:collection reward} {n:npc} {q:mission} {k:monster}
 // `sources` lists the game files each guide was checked against: when one changes, the page shows a "to re-check" notice.
 const D = 'packages/core/src/models/dialogs/data/', S = 'packages/core/src/models/scenarios/data/', C = 'app/server/src/Scenario/Controller/';
 export type T = [string, string, string];
