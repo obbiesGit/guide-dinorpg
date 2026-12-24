@@ -1,0 +1,12 @@
+{
+  "name": "dinorpg-guide",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "review": "tsx scripts/build.ts --review",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": { "marked": "15.0.12", "tsx": "4.20.6" }
+}

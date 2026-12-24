@@ -1,0 +1,60 @@
+name: Mettre le site à jour
+on:
+  schedule:
+    - cron: '17 4 * * *' # chaque jour, 4 h 17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency: { group: site, cancel-in-progress: false }
+permissions: { contents: read }
+
+jobs:
+  build:
+    # Runs the game's own code, so this job has read-only access
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v7
+        with: { repository: DinoCore-Labs/DinoRPG-Remastered, path: game, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run build
+        env: { GAME_DIR: ./game }
+      - run: npm run check
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+      - uses: actions/upload-artifact@v7
+        with: { name: data, path: data }
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v5
+
+  remember:
+    # Keeps the history of game changes, and opens a ticket when a guide needs re-checking
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: data, path: data }
+      - run: |
+          git add data
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Données du jeu mises à jour"
+          git push
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          grep -q 'To review' data/report.md || exit 0
+          n=$(gh issue list --state open --search 'in:title "Guide à relire"' --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue edit "$n" --body-file data/report.md; else gh issue create --title "Guide à relire" --body-file data/report.md; fi

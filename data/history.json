@@ -1,0 +1,30 @@
+[
+ {
+  "date": "2026-12-22",
+  "version": "0.21.0",
+  "commit": "e0556ea",
+  "added": {
+   "dungeons": [
+    "katak"
+   ],
+   "collections": [
+    "demon"
+   ],
+   "features": [
+    "katatombs"
+   ]
+  },
+  "removed": {}
+ },
+ {
+  "date": "2026-12-22",
+  "version": "0.20.4",
+  "commit": "fac4adf",
+  "added": {
+   "features": [
+    "leprechaun"
+   ]
+  },
+  "removed": {}
+ }
+]
