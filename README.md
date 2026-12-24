@@ -22,7 +22,7 @@ Chaque jour à 4 h 17 UTC, GitHub relit le code du jeu, régénère le site, vé
 
 | Ce qui change dans le jeu | Ce qui se passe |
 | --- | --- |
-| Mission, objet, compétence, monstre, lieu, boutique | La page se met à jour seule, et la page Nouveautés l'annonce |
+| Mission, objet, compétence, monstre, lieu, boutique, plan de donjon | La page se met à jour seule, et la page Nouveautés l'annonce |
 | Une zone devient accessible | Elle passe seule de « À venir » à « Lieux » |
 | Une quête déjà décrite est modifiée | Un avis s'affiche sur sa page et un ticket « Guide à relire » s'ouvre |
 | Une nouvelle grande aventure arrive | Le ticket le signale : il faut écrire sa page |

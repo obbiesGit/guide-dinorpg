@@ -1,6 +1,6 @@
 // Hand-written walkthroughs. Every text is [French, English, Spanish].
 // Tokens are replaced with the game's own names and links:
-//   {x:breed} {p:place} {i:item} {g:ingredient} {s:status} {r:collection reward} {n:npc} {q:mission} {k:monster}
+//   {d:dungeon} {x:breed} {p:place} {i:item} {g:ingredient} {s:status} {r:collection reward} {n:npc} {q:mission} {k:monster}
 // `sources` lists the game files each guide was checked against: when one changes, the page shows a "to re-check" notice.
 const D = 'packages/core/src/models/dialogs/data/', S = 'packages/core/src/models/scenarios/data/', C = 'app/server/src/Scenario/Controller/';
 export type T = [string, string, string];
@@ -90,8 +90,8 @@ export const quests: Quest[] = [
 		id: 'katatombs', title: ['Les Katatombes et les Dinoz démons', 'The Katatombs and demon Dinoz', 'Las Katatumbas y los Dinoz demonio'], icon: 'epicRewards/collec_demon',
 		needs: [['Entrer au {p:skull} : avoir 10 PV ou moins, ou posséder {s:skull}', 'Enter {p:skull}: have 10 HP or less, or own {s:skull}', 'Entrar en {p:skull}: tener 10 PV o menos, o poseer {s:skull}']],
 		steps: [
-			['Au {p:skull}, entrer dans le donjon des Katatombes.', 'At {p:skull}, enter the Katatombs dungeon.', 'En {p:skull}, entra en la mazmorra de las Katatumbas.'],
-			['Explorer l’étage et ouvrir le coffre qui contient {r:demon}. Deux autres coffres donnent 1 {i:golden_napodino} et 3 {i:potion_irma}.', 'Explore the level and open the chest holding {r:demon}. Two other chests give 1 {i:golden_napodino} and 3 {i:potion_irma}.', 'Explora el nivel y abre el cofre que contiene {r:demon}. Otros dos cofres dan 1 {i:golden_napodino} y 3 {i:potion_irma}.'],
+			['Au {p:skull}, entrer dans le donjon {d:katak} (plans et itinéraire sur sa page).', 'At {p:skull}, enter the dungeon {d:katak} (maps and route on its page).', 'En {p:skull}, entra en la mazmorra {d:katak} (planos y ruta en su página).'],
+			['Explorer les 4 étages et ouvrir le coffre qui contient {r:demon}. Deux autres coffres donnent 1 {i:golden_napodino} et 3 {i:potion_irma}.', 'Explore the 4 floors and open the chest holding {r:demon}. Two other chests give 1 {i:golden_napodino} and 3 {i:potion_irma}.', 'Explora los 4 pisos y abre el cofre que contiene {r:demon}. Otros dos cofres dan 1 {i:golden_napodino} y 3 {i:potion_irma}.'],
 			['Ressortir : la Boutique Démoniaque s’ouvre au {p:skull} tant qu’un de vos Dinoz s’y trouve.', 'Leave the dungeon: the Demon Shop opens at {p:skull} while one of your Dinoz is there.', 'Sal: la Tienda Demoníaca se abre en {p:skull} mientras uno de tus Dinoz esté allí.'],
 			['Y sacrifier des Dinoz pour gagner des {i:demon_ticket}, puis les dépenser pour un Dinoz démon.', 'Sacrifice Dinoz there to earn {i:demon_ticket}, then spend them on a demon Dinoz.', 'Sacrifica allí Dinoz para ganar {i:demon_ticket} y gástalos en un Dinoz demonio.']
 		],
