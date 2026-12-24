@@ -42,5 +42,13 @@ let e=draw(),a=act(e);if(two||cube&&I.level+l<=10){const e2=draw(),b=act(e2);con
 if(a.v)rest[e]--;if(a.v===1||a.i<0){for(const i of byEl[e])if(st[i]===1)st[i]=0}else{st[a.i]=2;if(plan[a.i])todo--;if(a.i===pdc){two=true;at=l}for(const c of kids[a.i])if(!--miss[c])st[c]=1}}
 R.n++;if(at>=0)R.got[at]++;if(!todo){R.ok++;if(at>=0)R.won[at]++}}return R};return R};
 const chance=(I,planIds,need,trials,cube,mode)=>{const r=sim(I,planIds,need,cube,mode);return r?r.run(trials).ok/trials:I.up?1:null};
-return{S,req,info,addWith,dropWith,pathOf,best,sim,chance}};
+// What a level-up of element e allows, and what the plan advises: {learn:id}, {unlock:true} or null
+const next=(I,plan,e,mode)=>{const has=r=>I.own.has(r),el=I.pool.filter(s=>s.el.includes(e)),open=el.filter(s=>!I.wait.has(s.id)&&req(s).every(has)),wait=el.filter(s=>I.wait.has(s.id));
+const help=mode&&mode!=='none'&&!I.own.has(D.pdc),path=help||plan.has(D.pdc)?pathOf(I,addWith(I,plan,D.pdc)):new Set(),first=plan.has(D.pdc)||mode!=='spare',depth=i=>1+Math.max(0,...[...plan].filter(k=>req(S.get(k)).includes(i)).map(depth));
+const goal=s=>plan.has(s.id)||first&&path.has(s.id),rank=s=>(first&&path.has(s.id)?1000:0)+(plan.has(s.id)?depth(s.id)*2-(s.el.length>1?1:0):0);const best=open.filter(goal).sort((a,b)=>rank(b)-rank(a))[0];
+const spare=s=>path.has(s.id);let tip=null;if(mode==='rush'&&first&&wait.some(spare))tip={unlock:true};else if(best)tip={learn:best.id};else if(wait.some(goal))tip={unlock:true};else if(open.some(spare))tip={learn:open.find(spare).id,aside:true};else if(wait.some(spare))tip={unlock:true,aside:true};
+return{open,wait,tip,pdc:!!tip&&first&&(tip.learn?path.has(tip.learn):wait.some(spare))}};
+// Everything needed for these skills, whatever the Dinoz already knows
+const whole=ids=>[...ids].reduce((a,i)=>addWith({own:new Set()},a,i),new Set());
+return{S,req,info,next,whole,addWith,dropWith,pathOf,best,sim,chance}};
 `;
