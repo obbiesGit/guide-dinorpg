@@ -8,7 +8,7 @@ export type Quest = { id: string; title?: T; scenario?: string; icon: string; ne
 export const quests: Quest[] = [
 	{
 		id: 'taurus', scenario: 'intro', icon: 'epicRewards/collec_taurus',
-		needs: [['Aucun prérequis de niveau dans le code', 'No level requirement in the code', 'Ningún nivel mínimo en el código']],
+		needs: [['Aucun niveau minimum', 'No minimum level', 'Ningún nivel mínimo']],
 		steps: [
 			['À {p:dnv}, parler à {n:guideMichel} et choisir la réponse sur la soif d’aventure.', 'In {p:dnv}, talk to {n:guideMichel} and pick the reply about wanting adventure.', 'En {p:dnv}, habla con {n:guideMichel} y elige la respuesta sobre las ganas de aventura.'],
 			['Au {p:port}, parler au pilier de comptoir puis gagner le combat aux côtés de {n:baoBob}. Le groupe est ensuite emmené à {p:ilewkk}.', 'In {p:port}, talk to the barfly, then win the fight alongside {n:baoBob}. The group is then taken to {p:ilewkk}.', 'En {p:port}, habla con el parroquiano y gana el combate junto a {n:baoBob}. Después el grupo es llevado a {p:ilewkk}.'],
@@ -36,7 +36,6 @@ export const quests: Quest[] = [
 			['Rapporter les 7 {i:magic_star} à {n:strangeBeing}.', 'Bring the 7 {i:magic_star} to {n:strangeBeing}.', 'Lleva las 7 {i:magic_star} a {n:strangeBeing}.']
 		],
 		gives: [['{r:plume}', '{r:plume}', '{r:plume}'], ['1 {i:golden_napodino}', '1 {i:golden_napodino}', '1 {i:golden_napodino}']],
-		notes: [['La configuration du jeu indique le fuseau UTC. Je n’ai pas pu vérifier l’horloge réelle du serveur.', 'The game’s configuration states UTC. The server’s real clock could not be checked.', 'La configuración del juego indica UTC. No se ha podido comprobar el reloj real del servidor.']],
 		sources: [D + 'starQuest.dialog.ts', S + 'starScenario.ts', C + 'starScenario.controller.ts', 'app/server/src/Dinoz/Controller/digTreasures.controller.ts']
 	},
 	{
@@ -184,7 +183,7 @@ export const quests: Quest[] = [
 			['Regrouper les Dinoz, choisir « {p:gotow} » et battre le gardien (niveau 30, 300 PV).', 'Group up, choose “{p:gotow}” and beat the guardian (level 30, 300 HP).', 'Agrupa a los Dinoz, elige «{p:gotow}» y derrota al guardián (nivel 30, 300 PV).']
 		],
 		gives: [['{s:sylkey} pour chaque Dinoz du groupe vainqueur, qui est ramené au {p:marais}', '{s:sylkey} for every Dinoz in the winning group, which is returned to {p:marais}', '{s:sylkey} para cada Dinoz del grupo ganador, que vuelve a {p:marais}']],
-		notes: [['Un Dinoz qui possède déjà la clé ne peut pas entrer. Le retour à pied vers la surface est désactivé dans la configuration actuelle.', 'A Dinoz that already has the key cannot enter. Walking back to the surface is disabled in the current configuration.', 'Un Dinoz que ya tiene la llave no puede entrar. Volver a pie a la superficie está desactivado en la configuración actual.']],
+		notes: [['Un Dinoz qui possède déjà la clé ne peut pas entrer. Il est impossible de revenir à pied vers la surface.', 'A Dinoz that already has the key cannot enter. You cannot walk back to the surface.', 'Un Dinoz que ya tiene la llave no puede entrar. No se puede volver a pie a la superficie.']],
 		sources: ['app/server/src/Dinoz/Controller/concentrationDinoz.controller.ts', 'app/server/src/Fight/Service/movementListener.service.ts', D + 'baoBob.dialog.ts']
 	}
 ];
@@ -229,7 +228,7 @@ export const statusHow: Record<string, T> = {
 export const hidden: Record<string, T> = {
 	plaza: ['Accès à Dinoplaza (donné par {n:guideMichel})', 'Access to Dinoplaza (given by {n:guideMichel})', 'Acceso a Dinoplaza (lo da {n:guideMichel})'],
 	chutes: ['Accord de {n:hydargol} pour passer les chutes', '{n:hydargol}’s leave to pass the falls', 'Permiso de {n:hydargol} para cruzar las cascadas'],
-	monisl: ['Accès à l’Île des Monstres (jamais accordé dans le code actuel)', 'Access to Monster Island (never granted in the current code)', 'Acceso a la Isla de los Monstruos (nunca se concede en el código actual)'],
+	monisl: ['Accès à l’Île des Monstres (pas encore accessible)', 'Access to Monster Island (not reachable yet)', 'Acceso a la Isla de los Monstruos (aún no accesible)'],
 	tourna: ['Inscription au tournoi de {p:forcebrut}', 'Entry in the {p:forcebrut} tournament', 'Inscripción en el torneo de {p:forcebrut}'],
 	vmem: ['Avoir parlé à {n:venerable}', 'Having spoken to {n:venerable}', 'Haber hablado con {n:venerable}'],
 	fspele: ['Avoir écouté {n:speleleologue}', 'Having listened to {n:speleleologue}', 'Haber escuchado a {n:speleleologue}'],
