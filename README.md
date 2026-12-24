@@ -1,4 +1,4 @@
-# Dinoland, le guide
+# Dino guide
 
 Site d'aide non officiel de DinoRPG Remastered, en français, anglais et espagnol. Il est généré à partir du code source du jeu.
 
