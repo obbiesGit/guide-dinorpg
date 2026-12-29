@@ -1,3 +1,3 @@
-Game 0.22.1 (5b10aa1, 2026-12-28)
+Game 0.22.2 (bb0f093, 2026-12-29)
 Missing texts or unknown data types: none
 Nothing to review
